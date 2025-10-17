@@ -1,0 +1,144 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Books {
+  id        Int    @id @default(autoincrement())
+  title     String @db.LongText
+  author    String @db.LongText
+  publisher String @db.LongText
+  year      Int
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  username String @db.VarChar(255)
+  email String @db.VarChar(255)
+  password String @db.VarChar(255)
+
+  @@map("users")
+}
+
+model Buyers {
+  id              BigInt     @id @default(autoincrement())
+  phone           String
+  username        String
+  activation_code String
+  expired         DateTime
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  orders   Orders[]
+  ratings  Ratings[]
+}
+
+model Users {
+  id        Int       @id @default(autoincrement())
+  email     String
+  username  String
+  phone     String
+  password  String
+  gender    Gender
+  dob       DateTime
+  address   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  orders Orders[]
+  
+}
+
+model Vouchers {
+  id            Int      @id @default(autoincrement())
+  name          String
+  code          String
+  expired_time  String
+  quantity_used Int
+  quantity_max  Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Ratings {
+  id         BigInt   @id @default(autoincrement())
+  orderId    BigInt
+  productId  Int
+  buyerId    BigInt
+  rating     Float
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  order   Orders   @relation(fields: [orderId], references: [id])
+  product Products @relation(fields: [productId], references: [id])
+  buyer   Buyers   @relation(fields: [buyerId], references: [id])
+}
+
+model Orders {
+  id          BigInt        @id @default(autoincrement())
+  order_code  String        @unique
+  userId      Int
+  buyerId     BigInt
+  total       Float
+  desc        String
+  discount    Float
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user    Users        @relation(fields: [userId], references: [id])
+  buyer   Buyers       @relation(fields: [buyerId], references: [id])
+  details DetailOrders[]
+  ratings Ratings[]
+}
+
+model DetailOrders {
+  id         BigInt   @id @default(autoincrement())
+  orderId    BigInt
+  productId  Int
+  price      Float
+  quantity   Float
+  sub_total  Float
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  order   Orders   @relation(fields: [orderId], references: [id])
+  product Products @relation(fields: [productId], references: [id])
+}
+
+model Products {
+  id          Int       @id @default(autoincrement())
+  product_code String
+  name         String
+  image        String?
+  type         ProductType
+  price        Float
+  desc         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  details DetailOrders[]
+  ratings Ratings[]
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum ProductType {
+  TYPE1
+  TYPE2
+  TYPE3
+}
